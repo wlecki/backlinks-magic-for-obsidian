@@ -6,6 +6,7 @@ export default defineConfig(
 	globalIgnores([
 		'node_modules',
 		'test-vault',
+		'.claude',
 		'dist',
 		'esbuild.config.mjs',
 		'version-bump.mjs',

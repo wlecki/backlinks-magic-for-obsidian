@@ -2,6 +2,8 @@ import { App, PluginSettingTab, Setting } from 'obsidian';
 import type BacklinksMagic from './main';
 
 export interface BacklinksMagicSettings {
+	/** Also show the references at the bottom of each note. */
+	inlineReferences: boolean;
 	/** Include the headings a block sits under in its breadcrumbs. */
 	crumbHeadings: boolean;
 	/** How many levels of child blocks are open by default. */
@@ -14,6 +16,7 @@ export interface BacklinksMagicSettings {
 }
 
 export const DEFAULT_SETTINGS: BacklinksMagicSettings = {
+	inlineReferences: true,
 	crumbHeadings: true,
 	childDepth: 1,
 	journalFolder: '',
@@ -33,6 +36,15 @@ export class BacklinksMagicSettingTab extends PluginSettingTab {
 			await this.plugin.saveSettings();
 			this.plugin.refreshViews();
 		};
+
+		new Setting(containerEl)
+			.setName('Show linked references under notes')
+			.setDesc('Show them at the bottom of each note, like Logseq, as well as in the sidebar.')
+			.addToggle((t) => t.setValue(this.plugin.settings.inlineReferences).onChange(async (v) => {
+				this.plugin.settings.inlineReferences = v;
+				await this.plugin.saveSettings();
+				this.plugin.updateInline();
+			}));
 
 		new Setting(containerEl)
 			.setName('Headings in breadcrumbs')

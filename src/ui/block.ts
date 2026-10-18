@@ -1,13 +1,33 @@
-import { getLinkpath, Keymap, MarkdownRenderer, Notice, Platform, setIcon, TFile } from 'obsidian';
-import { offsetToLine, RefBlock, visibleText, VisibleText } from '../model/blocks';
+import { App, Component, getLinkpath, Keymap, MarkdownRenderer, Notice, PaneType, Platform, setIcon, TFile } from 'obsidian';
+import { FoldState, offsetToLine, RefBlock, visibleText, VisibleText } from '../model/blocks';
 import type { FileRefs } from '../model/references';
 import { startEdit } from './editor';
-import type { ReferencesView } from './view';
+
+/** What a rendered block needs from the panel it lives in. */
+export interface BlockHost {
+	readonly app: App;
+	/** The note whose references are shown. */
+	readonly target: TFile | null;
+	/** Source and parent component for hover previews. */
+	readonly hoverSource: string;
+	readonly hoverParent: Component;
+	foldState(path: string): FoldState;
+	setFold(path: string, line: number, open: boolean): void;
+	isExpanded(path: string, origin: number): boolean;
+	expand(path: string, origin: number, line: number | null): void;
+	/** A component owning one rendered block, unloaded on the next render. */
+	renderChild(): Component;
+	beginEdit(): void;
+	endEdit(changed: boolean): void;
+	openAt(file: TFile, line: number, newLeaf: PaneType | boolean): Promise<void>;
+	openSearch(query: string): void;
+	linkMentions(ref: FileRefs, block: RefBlock): Promise<void>;
+}
 
 /** Elements inside a block that handle their own clicks, so a click on them doesn't start editing. */
 const INTERACTIVE = 'a, input, button, .bm-crumbs, .bm-actions, .bm-fold, .list-collapse-indicator, .bm-edit';
 
-export async function renderBlock(view: ReferencesView, ref: FileRefs, block: RefBlock, parent: HTMLElement): Promise<void> {
+export async function renderBlock(view: BlockHost, ref: FileRefs, block: RefBlock, parent: HTMLElement): Promise<void> {
 	const el = parent.createDiv({ cls: 'bm-block' });
 	renderCrumbs(view, ref, block, el);
 
@@ -23,6 +43,7 @@ export async function renderBlock(view: ReferencesView, ref: FileRefs, block: Re
 		link.addEventListener('click', () => void view.linkMentions(ref, block));
 	}
 
+	const child = view.renderChild();
 	el.addEventListener('click', (e) => {
 		const t = e.target as HTMLElement;
 		if (e.button !== 0 || t.closest(INTERACTIVE) || el.hasClass('is-editing')) return;
@@ -32,16 +53,15 @@ export async function renderBlock(view: ReferencesView, ref: FileRefs, block: Re
 		}
 		const sel = activeWindow.getSelection();
 		if (sel && !sel.isCollapsed && el.contains(sel.anchorNode)) return;
-		startEdit(view, ref, block, el, body);
+		startEdit(view, ref, block, el, body, child);
 	});
 
 	const vis = visibleText(ref.content, ref.cache, block, view.foldState(ref.file.path));
-	const child = view.renderChild();
 	await MarkdownRenderer.render(view.app, vis.markdown, body, ref.file.path, child);
 	decorate(view, ref, block, body, vis);
 }
 
-function renderCrumbs(view: ReferencesView, ref: FileRefs, block: RefBlock, el: HTMLElement) {
+function renderCrumbs(view: BlockHost, ref: FileRefs, block: RefBlock, el: HTMLElement) {
 	const expanded = view.isExpanded(ref.file.path, block.origin);
 	// A top heading that repeats the note's name adds nothing next to the group title.
 	const crumbs = block.crumbs.filter((c, i) => i > 0 || c.text.trim() !== ref.file.basename);
@@ -76,7 +96,7 @@ function inlineText(el: HTMLElement, text: string) {
 	if (last < t.length) el.appendText(t.substring(last));
 }
 
-function decorate(view: ReferencesView, ref: FileRefs, block: RefBlock, body: HTMLElement, vis: VisibleText) {
+function decorate(view: BlockHost, ref: FileRefs, block: RefBlock, body: HTMLElement, vis: VisibleText) {
 	const { app } = view;
 	const sourcePath = ref.file.path;
 
@@ -90,7 +110,7 @@ function decorate(view: ReferencesView, ref: FileRefs, block: RefBlock, body: HT
 				void app.workspace.openLinkText(href, sourcePath, Keymap.isModEvent(e));
 			});
 			a.addEventListener('mouseover', (e) => {
-				app.workspace.trigger('hover-link', { event: e, source: view.getViewType(), hoverParent: view, targetEl: a, linktext: href, sourcePath });
+				app.workspace.trigger('hover-link', { event: e, source: view.hoverSource, hoverParent: view.hoverParent, targetEl: a, linktext: href, sourcePath });
 			});
 		} else if (a.hasClass('tag')) {
 			a.addEventListener('click', (e) => {
@@ -146,7 +166,7 @@ function decorate(view: ReferencesView, ref: FileRefs, block: RefBlock, body: HT
 	}
 }
 
-async function toggleTask(view: ReferencesView, file: TFile, line: number) {
+async function toggleTask(view: BlockHost, file: TFile, line: number) {
 	try {
 		await view.app.vault.process(file, (data) => {
 			const lines = data.split('\n');

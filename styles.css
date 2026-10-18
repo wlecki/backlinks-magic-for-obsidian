@@ -321,3 +321,26 @@
 .bm-unlinked-head {
 	cursor: var(--cursor-link);
 }
+
+/* Under each note */
+
+.bm-inline {
+	/* Takes over the space Obsidian leaves below the last line, so the note can still scroll up. */
+	min-height: 50vh;
+	flex-grow: 1;
+	margin-top: var(--size-4-8);
+	padding-top: var(--size-4-2);
+	border-top: 1px solid var(--background-modifier-border);
+	font-family: var(--font-interface);
+}
+
+.bm-has-inline .cm-sizer > .cm-contentContainer > .cm-content,
+.bm-has-inline .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer {
+	/* Obsidian sets this inline, so only !important overrides it. */
+	padding-bottom: var(--size-4-4) !important;
+}
+
+/* The editor's sizer fills the pane and grows the content to fill it. Let the panel grow instead. */
+.bm-has-inline .cm-sizer > .cm-contentContainer {
+	flex-grow: 0;
+}

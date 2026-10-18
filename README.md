@@ -2,7 +2,7 @@
 
 Linked references the way Logseq shows them, in Obsidian.
 
-Obsidian's backlinks pane shows a line of plain text around each link. Logseq shows the whole block: the bullet with its children, the path of parent bullets above it, and you can edit it right there. This plugin adds a **Linked references** view to the right sidebar that works like that.
+Obsidian's backlinks pane shows a line of plain text around each link. Logseq shows the whole block: the bullet with its children, the path of parent bullets above it, and you can edit it right there. This plugin shows linked references that way, under each note and in a **Linked references** view in the right sidebar.
 
 ## What it does
 
@@ -15,7 +15,9 @@ Obsidian's backlinks pane shows a line of plain text around each link. Logseq sh
 - **Order.** Pages first, most recently modified first. Daily notes after them, newest first. Properties that link to the note are listed too.
 - **Unlinked references.** Plain-text mentions of the note's name or aliases, shown as blocks, with a **Link** button.
 
-The view follows the active note. Open it from the ribbon or with the **Open linked references** command.
+The references show at the bottom of each note, in Live Preview, source mode and Reading view. Turn this off with **Show linked references under notes** in the settings.
+
+The sidebar view follows the active note. Open it from the ribbon or with the **Open linked references** command.
 
 ## Development
 

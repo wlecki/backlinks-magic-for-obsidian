@@ -1,15 +1,16 @@
-import { Notice, Platform } from 'obsidian';
+import { Component, Notice, Platform, Scope } from 'obsidian';
 import type { RefBlock } from '../model/blocks';
 import type { FileRefs } from '../model/references';
-import type { ReferencesView } from './view';
+import type { BlockHost } from './block';
 
 const MOD = Platform.isMacOS ? 'Cmd' : 'Ctrl';
 
 /**
  * Edit a block's Markdown in place and write it back to its note.
  * The block is edited as a whole (with all its children), with its indentation removed.
+ * `owner` is the block's component: unloading it ends the edit.
  */
-export function startEdit(view: ReferencesView, ref: FileRefs, block: RefBlock, el: HTMLElement, body: HTMLElement) {
+export function startEdit(view: BlockHost, ref: FileRefs, block: RefBlock, el: HTMLElement, body: HTMLElement, owner: Component) {
 	const original = ref.content.substring(block.start, block.end);
 	const indent = block.indent;
 	const shown = original.split('\n').map((l) => (l.startsWith(indent) ? l.slice(indent.length) : l)).join('\n');
@@ -31,13 +32,26 @@ export function startEdit(view: ReferencesView, ref: FileRefs, block: RefBlock, 
 		ta.setCssProps({ height: `${ta.scrollHeight + 2}px` });
 	};
 
+	// While editing, hotkeys go to this scope only, like in a modal. Otherwise the app's hotkeys
+	// would act on the active note: under a note, Ctrl+B would bold the note, not the block.
+	const scope = new Scope();
+	const { keymap } = view.app;
+	keymap.pushScope(scope);
 	let done = false;
 	let saving = false;
 	const doc = el.ownerDocument;
+	let released = false;
+	const release = () => {
+		if (released) return;
+		released = true;
+		keymap.popScope(scope);
+		doc.removeEventListener('mousedown', onOutside, true);
+	};
+	owner.register(release);
 	const finish = (changed: boolean) => {
 		if (done) return;
 		done = true;
-		doc.removeEventListener('mousedown', onOutside, true);
+		release();
 		view.endEdit(changed);
 	};
 	const save = async () => {
@@ -79,6 +93,19 @@ export function startEdit(view: ReferencesView, ref: FileRefs, block: RefBlock, 
 	window.setTimeout(() => {
 		if (!done) doc.addEventListener('mousedown', onOutside, true);
 	}, 0);
+
+	scope.register(['Mod'], 'Enter', () => {
+		void save();
+		return false;
+	});
+	scope.register(['Mod'], 's', () => {
+		void save();
+		return false;
+	});
+	scope.register([], 'Escape', () => {
+		finish(false);
+		return false;
+	});
 
 	saveBtn.addEventListener('click', () => void save());
 	cancelBtn.addEventListener('click', () => finish(false));

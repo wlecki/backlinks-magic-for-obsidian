@@ -19,6 +19,10 @@ The references show at the bottom of each note, in Live Preview, source mode and
 
 The sidebar view follows the active note. Open it from the ribbon or with the **Open linked references** command.
 
+## With the core Backlinks plugin
+
+This plugin doesn't need the core Backlinks plugin, so you get the same links twice in the sidebar. Close the core tab with **Close tab** in the settings. Or turn the core plugin off in **Settings → Core plugins**, but then you lose the backlink count in the status bar. If you keep it on, turn off its **Backlink in document** option, or you get two lists under each note.
+
 ## Credits
 
 Started as a fork of [Roam Backlinks](https://github.com/MatsuriMW/roam-backlinks) by MatsuriMW. The block model (list item subtrees, breadcrumbs, folding, the guarded write-back) is ported from it. The rest is a rewrite with its own view instead of patching Obsidian's backlinks pane.

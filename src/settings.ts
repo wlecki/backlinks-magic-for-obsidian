@@ -39,12 +39,24 @@ export class BacklinksMagicSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Show linked references under notes')
-			.setDesc('Show them at the bottom of each note, like Logseq, as well as in the sidebar.')
+			.setDesc('Show them at the bottom of each note, like Logseq, and in the sidebar. If the core backlinks plugin also shows them in the document, turn that off, or you get two lists.')
 			.addToggle((t) => t.setValue(this.plugin.settings.inlineReferences).onChange(async (v) => {
 				this.plugin.settings.inlineReferences = v;
 				await this.plugin.saveSettings();
 				this.plugin.updateInline();
 			}));
+
+		// The core Backlinks tab shows the same links. We only close it when the user asks.
+		const coreTabs = this.app.workspace.getLeavesOfType('backlink');
+		if (coreTabs.length) {
+			const row = new Setting(containerEl)
+				.setName('Core backlinks tab')
+				.setDesc('The sidebar view of this plugin replaces it. Closing it keeps the core plugin on, so the backlink count in the status bar still works.')
+				.addButton((b) => b.setButtonText('Close tab').onClick(() => {
+					for (const leaf of coreTabs) leaf.detach();
+					row.settingEl.remove();
+				}));
+		}
 
 		new Setting(containerEl)
 			.setName('Headings in breadcrumbs')

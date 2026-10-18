@@ -3,7 +3,7 @@
 	"name": "Backlinks Magic",
 	"version": "0.1.0",
 	"minAppVersion": "1.7.2",
-	"description": "Linked references the way Logseq shows them: whole blocks with their children and breadcrumbs, editable in place.",
+	"description": "Show linked references the way Logseq does: whole blocks with their children and breadcrumbs, editable in place, under each note and in the sidebar.",
 	"author": "Wojciech Lecki",
 	"authorUrl": "https://github.com/wlecki",
 	"isDesktopOnly": false

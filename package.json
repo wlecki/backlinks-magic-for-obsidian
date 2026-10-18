@@ -1,7 +1,7 @@
 {
 	"name": "backlinks-magic",
 	"version": "0.1.0",
-	"description": "Logseq-style linked references for Obsidian: whole blocks with breadcrumbs, editable in place.",
+	"description": "Show linked references the way Logseq does: whole blocks with their children and breadcrumbs, editable in place, under each note and in the sidebar.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

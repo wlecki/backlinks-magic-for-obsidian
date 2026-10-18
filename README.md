@@ -19,22 +19,6 @@ The references show at the bottom of each note, in Live Preview, source mode and
 
 The sidebar view follows the active note. Open it from the ribbon or with the **Open linked references** command.
 
-## Development
-
-```bash
-npm install
-npm run dev
-```
-
-`npm run dev` rebuilds `main.js` on every change. For a test vault, copy or symlink `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/backlinks-magic/` and reload the plugin. A `test-vault/` folder in the repo root is git-ignored for this.
-
-```bash
-npm run build
-npm run lint
-```
-
-Releases: bump the version with `npm version patch` (updates `manifest.json` and `versions.json`), push the tag, and the release workflow builds and drafts a GitHub release.
-
 ## Credits
 
 Started as a fork of [Roam Backlinks](https://github.com/MatsuriMW/roam-backlinks) by MatsuriMW. The block model (list item subtrees, breadcrumbs, folding, the guarded write-back) is ported from it. The rest is a rewrite with its own view instead of patching Obsidian's backlinks pane.

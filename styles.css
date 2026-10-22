@@ -190,8 +190,9 @@
 	max-height: 200px;
 }
 
-.bm-hit {
-	background: var(--text-highlight-bg);
+/* Only plain-text mentions; links to the note are already styled as links. */
+span.bm-hit {
+	background: var(--text-highlight-bg, var(--highlight-background));
 	border-radius: var(--radius-s);
 }
 

@@ -84,7 +84,7 @@ function renderCrumbs(view: BlockHost, ref: FileRefs, block: RefBlock, el: HTMLE
 
 /** Breadcrumb text: Markdown stripped, links and tags kept as styled spans. */
 function inlineText(el: HTMLElement, text: string) {
-	const t = text.replace(/(\*\*|__|==|~~)/g, '').trim();
+	const t = text.replace(/(\*\*|__|==|~~|\*|`)/g, '').trim();
 	const re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\[([^\]]*)\]\([^)]*\)|#[^\s#,.;:!?]+/g;
 	let last = 0;
 	for (let m = re.exec(t); m; m = re.exec(t)) {
@@ -185,7 +185,8 @@ function highlightText(root: HTMLElement, texts: string[]) {
 	if (!lower.length) return;
 	const walker = activeDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
 	const nodes: Text[] = [];
-	while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+	// Text inside a link is a linked reference, not a mention.
+	while (walker.nextNode()) if (!walker.currentNode.parentElement?.closest('a')) nodes.push(walker.currentNode as Text);
 	for (let node of nodes) {
 		for (;;) {
 			const low = (node.nodeValue ?? '').toLowerCase();

@@ -27,6 +27,8 @@ This plugin doesn't need the core Backlinks plugin, so you get the same links tw
 
 Started as a fork of [Roam Backlinks](https://github.com/MatsuriMW/roam-backlinks) by MatsuriMW. The block model (list item subtrees, breadcrumbs, folding, the guarded write-back) is ported from it. The rest is a rewrite with its own view instead of patching Obsidian's backlinks pane.
 
+MatsuriMW [agreed to the fork](https://github.com/MatsuriMW/roam-backlinks/issues/1#issuecomment-6250977160). Thanks!
+
 ## License
 
 [MIT](LICENSE)

@@ -4,6 +4,8 @@ Linked references the way Logseq shows them, in Obsidian.
 
 Obsidian's backlinks pane shows a line of plain text around each link. Logseq shows the whole block: the bullet with its children, the path of parent bullets above it, and you can edit it right there. This plugin shows linked references that way, under each note and in a **Linked references** view in the right sidebar.
 
+![Linked references under a note](docs/in-note.png)
+
 ## What it does
 
 - **Whole blocks.** A reference in a list item shows the item with its children. A reference in a heading shows the whole section. A reference inside a block that is already shown is not listed twice.
@@ -18,6 +20,20 @@ Obsidian's backlinks pane shows a line of plain text around each link. Logseq sh
 The references show at the bottom of each note, in Live Preview, source mode and Reading view. Turn this off with **Show linked references under notes** in the settings.
 
 The sidebar view follows the active note. Open it from the ribbon or with the **Open linked references** command.
+
+## Screenshots
+
+Click a block to edit it in place:
+
+![Editing a block in place](docs/edit-in-place.png)
+
+Filter by the pages and tags the references mention:
+
+![Sidebar view with filters](docs/sidebar-filters.png)
+
+Unlinked references, with the mentions highlighted:
+
+<img src="docs/unlinked.png" alt="Unlinked references" width="300">
 
 ## With the core Backlinks plugin
 

@@ -48,3 +48,13 @@ MatsuriMW [agreed to the fork](https://github.com/MatsuriMW/roam-backlinks/issue
 ## License
 
 [MIT](LICENSE)
+
+## Contributing
+
+PRs and issues are welcome. A few rules, because I want to keep the plugin small:
+
+- Open an issue first for anything bigger than a bug fix, so we can agree on it before you write code.
+- Keep PRs small and focused. One fix or one feature per PR.
+- No big features or new dependencies that make the plugin heavier. If it doesn't help with linked references, it probably doesn't belong here.
+- Don't send AI-generated PRs you haven't read and tested yourself. Using AI is fine, but you should understand every line and be able to explain it.
+- Run `npm run build` and `npm run lint` before you push, and test the change in a real vault.

@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, Setting, SettingDefinitionItem } from 'obsidian';
 import type BacklinksMagic from './main';
 
 export interface BacklinksMagicSettings {
@@ -27,6 +27,62 @@ export const DEFAULT_SETTINGS: BacklinksMagicSettings = {
 export class BacklinksMagicSettingTab extends PluginSettingTab {
 	constructor(app: App, private plugin: BacklinksMagic) {
 		super(app, plugin);
+	}
+
+	// Obsidian 1.13+ renders these and indexes them for settings search. Older versions use display().
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: 'Show linked references under notes',
+				desc: 'Show them at the bottom of each note, like Logseq, and in the sidebar. If the core backlinks plugin also shows them in the document, turn that off, or you get two lists.',
+				control: { type: 'toggle', key: 'inlineReferences' },
+			},
+			{
+				name: 'Core backlinks tab',
+				desc: 'The sidebar view of this plugin replaces it. Closing it keeps the core plugin on, so the backlink count in the status bar still works.',
+				// A function, so it's checked when the tab is shown and not when it's registered.
+				visible: () => this.app.workspace.getLeavesOfType('backlink').length > 0,
+				render: (setting) => {
+					setting.addButton((b) => b.setButtonText('Close tab').onClick(() => {
+						for (const leaf of this.app.workspace.getLeavesOfType('backlink')) leaf.detach();
+						setting.settingEl.remove();
+					}));
+				},
+			},
+			{
+				name: 'Headings in breadcrumbs',
+				desc: 'Show the headings a block sits under, not only its parent blocks.',
+				control: { type: 'toggle', key: 'crumbHeadings' },
+			},
+			{
+				name: 'Open child levels',
+				desc: 'How many levels of children are open under a referencing block. Deeper levels are collapsed.',
+				control: { type: 'slider', key: 'childDepth', min: 0, max: 5, step: 1 },
+			},
+			{
+				type: 'group',
+				heading: 'Daily notes',
+				items: [
+					{
+						name: 'Folder',
+						desc: 'Leave folder and format empty to use the settings of the core plugin.',
+						control: { type: 'text', key: 'journalFolder' },
+					},
+					{
+						name: 'Date format',
+						desc: 'Moment.js format, for example YYYY-MM-DD.',
+						control: { type: 'text', key: 'journalFormat' },
+					},
+				],
+			},
+		];
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		Reflect.set(this.plugin.settings, key, value);
+		await this.plugin.saveSettings();
+		if (key === 'inlineReferences') this.plugin.updateInline();
+		else this.plugin.refreshViews();
 	}
 
 	display(): void {

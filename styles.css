@@ -337,7 +337,8 @@ span.bm-hit {
 
 .bm-has-inline .cm-sizer > .cm-contentContainer > .cm-content,
 .bm-has-inline .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer {
-	/* Obsidian sets this inline, so only !important overrides it. */
+	/* Obsidian sets this as an inline style (half the pane height) and sets it again on every resize.
+	   There's no CSS variable for it, so only !important overrides it. */
 	padding-bottom: var(--size-4-4) !important;
 }
 

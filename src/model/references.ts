@@ -137,12 +137,22 @@ function journalConfig(app: App, settings: BacklinksMagicSettings): { folder: st
 	return { folder: folder.replace(/^\/+|\/+$/g, ''), format: format || 'YYYY-MM-DD' };
 }
 
+// Obsidian types `moment` as a namespace import of the moment package. With esModuleInterop on,
+// that type has no call signature, so we describe the part we use ourselves.
+interface ParsedDate {
+	isValid(): boolean;
+	year(): number;
+	month(): number;
+	date(): number;
+}
+const parseDate = moment as unknown as (input: string, format: string, strict: boolean) => ParsedDate;
+
 export function journalDate(app: App, file: TFile, settings: BacklinksMagicSettings): number | null {
 	const { folder, format } = journalConfig(app, settings);
 	const path = file.path.replace(/\.md$/, '');
 	if (folder && !path.startsWith(folder + '/')) return null;
 	// A format with slashes (YYYY/MM/YYYY-MM-DD) is matched against the path inside the folder.
 	const name = format.includes('/') ? (folder ? path.slice(folder.length + 1) : path) : file.basename;
-	const d = moment(name, format, true);
+	const d = parseDate(name, format, true);
 	return d.isValid() ? d.year() * 10000 + (d.month() + 1) * 100 + d.date() : null;
 }

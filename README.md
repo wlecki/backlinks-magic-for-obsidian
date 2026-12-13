@@ -1,4 +1,4 @@
-# Backlinks Magic
+# Backlinks Magic (Logseq Style)
 
 Linked references the way Logseq shows them, in Obsidian.
 

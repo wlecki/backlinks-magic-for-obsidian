@@ -1,6 +1,6 @@
 {
 	"id": "backlinks-magic",
-	"name": "Backlinks Magic",
+	"name": "Backlinks Magic (Logseq Style)",
 	"version": "1.0.1",
 	"minAppVersion": "1.7.2",
 	"description": "Show linked references the way Logseq does: whole blocks with their children and breadcrumbs, editable in place, under each note and in the sidebar.",

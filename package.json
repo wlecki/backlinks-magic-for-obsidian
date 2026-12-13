@@ -1,6 +1,6 @@
 {
 	"name": "backlinks-magic",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Show linked references the way Logseq does: whole blocks with their children and breadcrumbs, editable in place, under each note and in the sidebar.",
 	"main": "main.js",
 	"type": "module",
